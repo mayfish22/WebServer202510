@@ -84,33 +84,5 @@
                 }
             });
         });
-
-        function DeleteProduct(id) {
-            Swal.fire({
-                title: '確定刪除?',
-                text: "資料刪除後將無法復原！",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: '刪除',
-                cancelButtonText: '取消'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: "/Product/Delete/" + id,
-                        type: "DELETE",
-                        success: function (data) {
-                            if (data.success) {
-                                Swal.fire('成功', data.message, 'success');
-                                $('#productTable').DataTable().ajax.reload();
-                            } else {
-                                Swal.fire('失敗', data.message, 'error');
-                            }
-                        }
-                    });
-                }
-            });
-        }
     </script>
 }
