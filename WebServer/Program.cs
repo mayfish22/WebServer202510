@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 // 引入我們使用 EF Core Power Tools 從資料庫產生的 Model 和 DbContext 所在的命名空間。
 // WebServerDBContext.cs 和 User.cs 都在這個命名空間下。
 using WebServer.Models.WebServerDB;
+using WebServer.Models.NorthwindDB;
 
 namespace WebServer;
 
@@ -47,6 +48,13 @@ public class Program
             // (b) 連線時請使用我們剛剛讀取到的 connectionString 變數。
             options.UseSqlServer(connectionString)
         );
+
+        // 註冊 Northwind 資料庫服務
+        builder.Services.AddDbContext<NorthwindDBContext>(options =>
+        {
+            options.UseSqlServer(builder.Configuration.GetConnectionString("NorthwindDB"));
+        });
+
         //    註冊完成後，未來我們就可以在 Controller 的「建構函式」中
         //    直接要求傳入 WebServerDBContext，DI 容器就會自動幫我們建立並傳入。
 
