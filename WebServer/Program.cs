@@ -96,6 +96,8 @@ public class Program
 
         // --- 服務註冊結束 ---
 
+        // 註冊 IHttpContextAccessor，讓其他類別 (如 ViewComponent) 能存取 HttpContext
+        builder.Services.AddHttpContextAccessor();
 
         // 使用 builder 建立 Web 應用程式實體 (app)。
         // 接下來，我們會使用 app 來設定「中介軟體 (Middleware) 管道」。
