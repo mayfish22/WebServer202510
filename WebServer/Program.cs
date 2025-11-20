@@ -2,11 +2,11 @@
 // EF Core 是一個 ORM (物件關聯對應) 框架，讓我們可以用 C# 物件來操作資料庫。
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
-
+using WebServer.Models.NorthwindDB;
 // 引入我們使用 EF Core Power Tools 從資料庫產生的 Model 和 DbContext 所在的命名空間。
 // WebServerDBContext.cs 和 User.cs 都在這個命名空間下。
 using WebServer.Models.WebServerDB;
-using WebServer.Models.NorthwindDB;
+using WebServer.Services;
 
 namespace WebServer;
 
@@ -106,6 +106,9 @@ public class Program
 
         // 註冊 IHttpContextAccessor，讓其他類別 (如 ViewComponent) 能存取 HttpContext
         builder.Services.AddHttpContextAccessor();
+
+        // [新增] 註冊 UI 服務 (Scoped 即可，因為它依賴 DbContext)
+        builder.Services.AddScoped<NorthwindUiService>();
 
         // 使用 builder 建立 Web 應用程式實體 (app)。
         // 接下來，我們會使用 app 來設定「中介軟體 (Middleware) 管道」。
