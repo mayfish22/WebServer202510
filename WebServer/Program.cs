@@ -2,6 +2,7 @@
 // EF Core 是一個 ORM (物件關聯對應) 框架，讓我們可以用 C# 物件來操作資料庫。
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 using WebServer.Models.NorthwindDB;
 // 引入我們使用 EF Core Power Tools 從資料庫產生的 Model 和 DbContext 所在的命名空間。
 // WebServerDBContext.cs 和 User.cs 都在這個命名空間下。
@@ -109,6 +110,29 @@ public class Program
 
         // [新增] 註冊 UI 服務 (Scoped 即可，因為它依賴 DbContext)
         builder.Services.AddScoped<NorthwindUiService>();
+
+        #region Serilog
+        // 1. 取得系統共用資料路徑 (在 Windows 上就是 C:\ProgramData)
+        string commonDataPath = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+
+        // 2. 組合路徑： C:\ProgramData\WebServer\logs\log-.txt
+        string logPath = Path.Combine(commonDataPath, nameof(WebServer), "logs", "log-.txt");
+
+        // 3. 初始化 Serilog
+        Log.Logger = new LoggerConfiguration()
+            // [建議] 將 Microsoft 內建的日誌等級調高到 Warning，這樣一般 Request 就不會寫入
+            // 這會讓 Log 變得很乾淨，只剩下你自己寫的 Log 以及系統錯誤
+            .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning)
+            .WriteTo.Console()                        // 寫到主控台
+            .WriteTo.File(logPath,
+                rollingInterval: RollingInterval.Day, // 設定每天產生一個新檔案
+                retainedFileCountLimit: 7             // 設定最多只保留 7 個檔案 (超過會自動刪除最舊的)
+            )
+            .CreateLogger();
+
+        // 4. 告訴 WebHost 使用 Serilog 取代內建 Logger
+        builder.Host.UseSerilog();
+        #endregion
 
         // 使用 builder 建立 Web 應用程式實體 (app)。
         // 接下來，我們會使用 app 來設定「中介軟體 (Middleware) 管道」。
