@@ -2,7 +2,9 @@
 // EF Core 是一個 ORM (物件關聯對應) 框架，讓我們可以用 C# 物件來操作資料庫。
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
+using Quartz;
 using Serilog;
+using WebServer.Jobs;
 using WebServer.Models.NorthwindDB;
 // 引入我們使用 EF Core Power Tools 從資料庫產生的 Model 和 DbContext 所在的命名空間。
 // WebServerDBContext.cs 和 User.cs 都在這個命名空間下。
@@ -132,6 +134,33 @@ public class Program
 
         // 4. 告訴 WebHost 使用 Serilog 取代內建 Logger
         builder.Host.UseSerilog();
+        #endregion
+
+        // 註冊 IHttpClientFactory
+        builder.Services.AddHttpClient();
+
+        #region Quartz 排程服務註冊
+        // 2. 註冊 Quartz
+        builder.Services.AddQuartz(q =>
+        {
+            // 建立 JobKey
+            var jobKey = new JobKey(nameof(FetchExchangeReportStockDayAllJob));
+
+            // 註冊 Job
+            q.AddJob<FetchExchangeReportStockDayAllJob>(opts => opts.WithIdentity(jobKey));
+
+            // 設定 Trigger (觸發器)
+            q.AddTrigger(opts => opts
+                .ForJob(jobKey)
+                .WithIdentity($"{nameof(FetchExchangeReportStockDayAllJob)}-trigger")
+                // 設定執行時間：每天下午 8:30
+                // Cron 表達式: 秒 分 時 日 月 週
+                .WithCronSchedule("0 30 20 * * ?"));
+        });
+
+        // 3. 啟動 Quartz Hosted Service
+        // 這裡設定 WaitForJobsToComplete = true 確保應用程式關閉時會等待 Job 完成
+        builder.Services.AddQuartzHostedService(q => q.WaitForJobsToComplete = true);
         #endregion
 
         // 使用 builder 建立 Web 應用程式實體 (app)。
